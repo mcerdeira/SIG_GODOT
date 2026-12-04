@@ -1,0 +1,358 @@
+{
+"birdshoot_snd": {
+"file": "birdshoot_snd.wav",
+"vol": 1.0
+},
+"bird_cry_snd": {
+"file": "bird_cry_snd.wav",
+"vol": 1.0
+},
+"blip_snd": {
+"file": "blip_snd.wav",
+"vol": 1.0
+},
+"boss3_shoot1": {
+"file": "boss3_shoot1.wav",
+"vol": 0.2
+},
+"boss3_shoot2": {
+"file": "boss3_shoot2.wav",
+"vol": 0.35
+},
+"boss3_shoot3": {
+"file": "boss3_shoot3.wav",
+"vol": 0.53
+},
+"boss3_special": {
+"file": "boss3_special.wav",
+"vol": 0.8
+},
+"boss5_shoot_snd": {
+"file": "boss5_shoot_snd.wav",
+"vol": 1.0
+},
+"boss5_wind_snd": {
+"file": "boss5_wind_snd.wav",
+"vol": 1.0
+},
+"boss_attack_snd": {
+"file": "boss_attack_snd.wav",
+"vol": 0.44
+},
+"Boss_Theme": {
+"file": "Boss_Theme.mp3",
+"vol": 1.0
+},
+"Boss_Theme_2": {
+"file": "Boss_Theme_2.wav",
+"vol": 1.0
+},
+"bow_snd": {
+"file": "bow_snd.wav",
+"vol": 1.0
+},
+"cannon_snd": {
+"file": "cannon_snd.wav",
+"vol": 0.98
+},
+"cthulhu_shield_snd": {
+"file": "cthulhu_shield_snd.wav",
+"vol": 1.0
+},
+"death_ray_snd": {
+"file": "death_ray_snd.wav",
+"vol": 1.0
+},
+"dual_laser_snd": {
+"file": "dual_laser_snd.wav",
+"vol": 1.0
+},
+"Ending_Theme": {
+"file": "Ending_Theme.mp3",
+"vol": 1.0
+},
+"energydisc_snd": {
+"file": "energydisc_snd.wav",
+"vol": 1.0
+},
+"engage_snd": {
+"file": "engage_snd.wav",
+"vol": 1.0
+},
+"enter_snd": {
+"file": "enter_snd.wav",
+"vol": 1.0
+},
+"explodebig2_snd": {
+"file": "explodebig2_snd.wav",
+"vol": 0.97
+},
+"explodebig_snd": {
+"file": "explodebig_snd.wav",
+"vol": 1.0
+},
+"explosion1_snd": {
+"file": "explosion1_snd.wav",
+"vol": 1.0
+},
+"explosion2_snd": {
+"file": "explosion2_snd.wav",
+"vol": 0.8
+},
+"fallout_snd": {
+"file": "fallout_snd.wav",
+"vol": 0.5
+},
+"fall_snd": {
+"file": "fall_snd.wav",
+"vol": 0.59
+},
+"fusion_voice_snd": {
+"file": "fusion_voice_snd.wav",
+"vol": 1.0
+},
+"gameovervoice_snd": {
+"file": "gameovervoice_snd.wav",
+"vol": 1.0
+},
+"gameover_snd": {
+"file": "gameover_snd.wav",
+"vol": 1.0
+},
+"granade_snd": {
+"file": "granade_snd.wav",
+"vol": 0.9
+},
+"grenade_snd": {
+"file": "grenade_snd.wav",
+"vol": 1.0
+},
+"homing_snd": {
+"file": "homing_snd.wav",
+"vol": 1.0
+},
+"hum_snd": {
+"file": "hum_snd.wav",
+"vol": 1.0
+},
+"hurt_snd": {
+"file": "hurt_snd.wav",
+"vol": 1.0
+},
+"Intro_Main": {
+"file": "Intro_Main.wav",
+"vol": 1.0
+},
+"Intro_snd": {
+"file": "Intro_snd.mp3",
+"vol": 1.0
+},
+"Intro_snd_": {
+"file": "Intro_snd_.wav",
+"vol": 1.0
+},
+"jedi_sword_snd": {
+"file": "jedi_sword_snd.wav",
+"vol": 1.0
+},
+"laser2_snd": {
+"file": "laser2_snd.wav",
+"vol": 1.0
+},
+"laser_snd": {
+"file": "laser_snd.wav",
+"vol": 0.8
+},
+"level_up_snd": {
+"file": "level_up_snd.wav",
+"vol": 1.0
+},
+"life_snd": {
+"file": "life_snd.wav",
+"vol": 1.0
+},
+"machine_gun_snd": {
+"file": "machine_gun_snd.wav",
+"vol": 1.0
+},
+"machine_snd": {
+"file": "machine_snd.wav",
+"vol": 0.72
+},
+"Main_Theme": {
+"file": "Main_Theme.mp3",
+"vol": 1.0
+},
+"Main_Theme0": {
+"file": "Main_Theme0.wav",
+"vol": 1.0
+},
+"Main_Theme2": {
+"file": "Main_Theme2.wav",
+"vol": 1.0
+},
+"Main_Theme3": {
+"file": "Main_Theme3.wav",
+"vol": 1.0
+},
+"maxpower_snd": {
+"file": "maxpower_snd.wav",
+"vol": 1.0
+},
+"megapunch_snd": {
+"file": "megapunch_snd.wav",
+"vol": 1.0
+},
+"missile_gun_snd": {
+"file": "missile_gun_snd.wav",
+"vol": 1.0
+},
+"missile_snd": {
+"file": "missile_snd.wav",
+"vol": 1.0
+},
+"monkeyshoot_snd": {
+"file": "monkeyshoot_snd.wav",
+"vol": 1.0
+},
+"monster1_snd": {
+"file": "monster1_snd.wav",
+"vol": 1.0
+},
+"multi_snd": {
+"file": "multi_snd.wav",
+"vol": 0.85
+},
+"pin_snd": {
+"file": "pin_snd.wav",
+"vol": 0.8
+},
+"plasma_balls_snd": {
+"file": "plasma_balls_snd.wav",
+"vol": 1.0
+},
+"plasma_pistol_snd": {
+"file": "plasma_pistol_snd.wav",
+"vol": 1.0
+},
+"powerup": {
+"file": "powerup.wav",
+"vol": 0.5
+},
+"powerup_snd": {
+"file": "powerup_snd.wav",
+"vol": 0.5
+},
+"powerup_voice_snd": {
+"file": "powerup_voice_snd.wav",
+"vol": 1.0
+},
+"punched_snd": {
+"file": "punched_snd.wav",
+"vol": 0.8
+},
+"retner_snd": {
+"file": "retner_snd.wav",
+"vol": 1.0
+},
+"ricochet_snd": {
+"file": "ricochet_snd.wav",
+"vol": 0.6
+},
+"rikochet": {
+"file": "rikochet.wav",
+"vol": 1.0
+},
+"shield_snd": {
+"file": "shield_snd.wav",
+"vol": 1.0
+},
+"shield_voice_snd": {
+"file": "shield_voice_snd.wav",
+"vol": 1.0
+},
+"ship_voice_snd": {
+"file": "ship_voice_snd.wav",
+"vol": 1.0
+},
+"shoo1": {
+"file": "shoo1.wav",
+"vol": 0.3
+},
+"shoo10": {
+"file": "shoo10.wav",
+"vol": 0.67
+},
+"shoo2": {
+"file": "shoo2.wav",
+"vol": 0.6
+},
+"shoo3": {
+"file": "shoo3.wav",
+"vol": 0.64
+},
+"shoo4": {
+"file": "shoo4.wav",
+"vol": 0.7
+},
+"shoo5": {
+"file": "shoo5.wav",
+"vol": 0.5
+},
+"shoo6": {
+"file": "shoo6.wav",
+"vol": 0.38
+},
+"shoo7": {
+"file": "shoo7.wav",
+"vol": 0.48
+},
+"shoo8": {
+"file": "shoo8.wav",
+"vol": 1.0
+},
+"shoo9": {
+"file": "shoo9.wav",
+"vol": 0.7
+},
+"shoot1_roboto": {
+"file": "shoot1_roboto.wav",
+"vol": 0.7
+},
+"snake_snd": {
+"file": "snake_snd.wav",
+"vol": 0.9
+},
+"super_explode": {
+"file": "super_explode.wav",
+"vol": 1.0
+},
+"super_explode2": {
+"file": "super_explode2.wav",
+"vol": 1.0
+},
+"super_snd": {
+"file": "super_snd.wav",
+"vol": 1.0
+},
+"time_distort_snd": {
+"file": "time_distort_snd.wav",
+"vol": 1.0
+},
+"time_snd": {
+"file": "time_snd.wav",
+"vol": 1.0
+},
+"Title_Theme": {
+"file": "Title_Theme.mp3",
+"vol": 1.0
+},
+"Title_Theme_": {
+"file": "Title_Theme_.mp3",
+"vol": 1.0
+},
+"weapon_snd": {
+"file": "weapon_snd.wav",
+"vol": 1.0
+}
+}

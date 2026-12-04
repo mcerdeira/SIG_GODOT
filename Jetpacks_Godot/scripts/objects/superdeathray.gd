@@ -1,0 +1,143 @@
+extends GMInst
+## Objeto GML: superdeathray
+
+var cht = null
+var damage = null
+var draw_elec = null
+var draw_frames = null
+var found = null
+var life = null
+var parent = null
+var parent_obj = null
+var starttodie = null
+var yscale = null
+
+
+func _init() -> void:
+	obj = "superdeathray"
+	sprite_index = "deathray_spr"
+	depth = 0.0
+	visible = true
+
+
+func create():
+	life = 0.8
+	parent = ""
+	cht = 0.0
+	parent_obj = null
+	found = false
+	damage = ((2.5 * G.DAMAGE_MULT) * G.LEVELUP)
+	starttodie = false
+	yscale = 8.0
+	draw_frames = 6.0
+	draw_elec = draw_frames
+	if ((G.PU_DESPERATE and G.eq(G.life, 0.0))):
+		damage *= 1.4
+
+
+func destroy_event():
+	if ((parent == "p1")):
+		for _w98 in G.with_iter(("player")):
+			if _w98.destroyed or not _w98.gm_active:
+				continue
+			_w98.user_event(int(15.0))
+	if ((parent == "p2")):
+		for _w99 in G.with_iter(("player")):
+			if _w99.destroyed or not _w99.gm_active:
+				continue
+			_w99.user_event(int(14.0))
+
+
+func step():
+	var l_i = null
+	var l_p = null
+	var l_inst = null
+	var l_inst_l = null
+	var l_e = null
+	if (((not G.pause) and (not G.gameover))):
+		if ((not starttodie)):
+			if (G.eq(found, false)):
+				found = true
+				l_i = 0.0
+				while (float(l_i) < float(G.instance_number("player"))):
+					l_p = G.instance_find("player", l_i)
+					if (G.eq(parent, l_p.v_name)):
+						parent_obj = l_p
+					l_i += 1.0
+			x = ((parent_obj.x + 32.0) + 8.0)
+			y = (parent_obj.y + 8.0)
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "faker_obj", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "boss4_sword", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "obj_rtype_outslay_head1", false)
+			if ((l_inst != null)):
+				l_inst.damage += damage
+				damage -= 1.0
+				if ((float(damage) < 0.0)):
+					damage = 0.0
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "snake_head2", false)
+			if ((l_inst != null)):
+				l_inst.damage += damage
+				damage -= 1.0
+				if ((float(damage) < 0.0)):
+					damage = 0.0
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "snake_body", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "trail_obj", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "snake_tail1", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst = self.collision_rectangle(x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "snake_tail2", false)
+			if ((l_inst != null)):
+				self.user_event(int(0.0))
+			l_inst_l = S.collision_line_list(self, x, (y - ((4.0 * yscale))), G.disp_W, (y + ((4.0 * yscale))), "enemy_obj", false)
+			l_p = 0.0
+			while (float(l_p) < float(min(float(float(l_inst_l.size())), float(5.0)))):
+				l_inst = l_inst_l[int(l_p)]
+				if ((l_inst != null)):
+					l_inst.damage += damage
+					if ((float(damage) < 0.0)):
+						damage = 0.0
+					if (l_inst.shootdestroyer):
+						self.instance_destroy()
+					if (G.eq(damage, 2.0)):
+						l_e = G.instance_create(l_inst.x, l_inst.y, "explosion_obj")
+						l_e.sprite_index = "explode5_spr"
+						l_e.image_xscale = 2.0
+						l_e.image_yscale = 2.0
+						if (G.eq(G.time, G.timeT)):
+							l_e.image_speed = 0.5
+						else:
+							l_e.image_speed = 0.2
+					damage -= 0.1
+				l_p += 1.0
+			if ((float(cht) > 1.0)):
+				cht = 0.0
+			else:
+				cht += (10.0 / float(G.room_speed))
+			life -= (1.0 / float(G.room_speed))
+			if ((float(life) <= 0.0)):
+				starttodie = true
+		else:
+			x = ((parent_obj.x + 32.0) + 8.0)
+			y = (parent_obj.y + 8.0)
+			yscale -= (10.0 / float(G.room_speed))
+			if ((float(yscale) <= 0.0)):
+				self.instance_destroy()
+
+
+func draw():
+	G.draw_set_blend_mode(1)
+	G.draw_sprite_ext("deathray_spr", cht, x, y, 200.0, yscale, 0.0, G.c_white, 0.8)
+	G.draw_sprite_ext("deathrayball_spr", 0.0, x, y, 2.0, 2.0, 0.0, G.c_white, 0.8)
+	G.draw_set_blend_mode(0)
+	if (G.eq(draw_elec, draw_frames)):
+		draw_elec = 0.0
+		S.draw_electricity(self, x, y, G.disp_W, y, G.c_aqua, 10.0, 6.0, 12.0, false)
+	draw_elec += 1.0
