@@ -45,3 +45,26 @@ for (e=0; e<disp_H / 20; e+=1)          // bucle externo con "e"
 - **Performance general.** Las instancias destruidas no se sacaban de `runner.instances` y se acumulaban por miles. Ya está corregido: se compacta la lista una vez por frame. Falta confirmarlo en una partida larga con ventana.
 - **Cursor del mouse.** Se oculta como en el original (`option_showcursor = False`).
 - **`ARGENTRON`.** El proyecto lo trae en `true` (build de arcade). Si se cambia a mano en `scripts/s.gd`, se pierde al regenerar: hay que cambiarlo en la room `Init` del GML.
+
+## 3. Machinegun: big frame drop when firing (super shot) — FIXED (04/12/2026)
+
+**Symptom.** With the machinegun (yellow pellets in a fan), the frame rate dropped a lot.
+
+**Cause.** When you release the charged shot, the machinegun fires 3 `machine` bullets per frame for 1.5 s (`permashoot`), about 140 alive at once. Each one runs 9 `instance_place` calls per frame. In the runtime, each `instance_place`:
+- copied the candidate list;
+- recomputed the bullet's box (dictionary lookups plus trig) once per enemy it compared against;
+- recomputed the box of every enemy, once for every bullet.
+
+The GML is the same as the original. The problem was the port's collision cost.
+
+**Fix** (`gm_inst.gd`, `g.gd`, `runner.gd`). The collision result is identical, so the online lockstep is unaffected:
+- `instance_place` computes its own box once and doesn't copy the list;
+- per-instance cache of the box and the sprite data;
+- `bbox` without trig when the angle is 0;
+- `insts_of` without creating empty arrays.
+
+Drawing:
+- texture cache per sprite;
+- material, draw order and visibility are only sent to the `RenderingServer` when they change.
+
+Measured with a fixed seed: the machinegun bullets went from 3.7 to 1.2 ms per frame (tapping) and from 1.9 to 1.0 ms (super shot).

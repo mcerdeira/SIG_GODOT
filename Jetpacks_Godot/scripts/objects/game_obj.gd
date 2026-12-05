@@ -125,7 +125,7 @@ func create():
 	G.uniqueWall = 0.0
 	G.uniqueMeta = 0.0
 	G.uniqueTurtle = 0.0
-	if ((G.eq(G.players, 2.0) and G.eq(G.maxLifes, 3.0))):
+	if (((float(G.players) >= 2.0) and G.eq(G.maxLifes, 3.0))):
 		G.maxLifes = 4.0
 	G.life = G.maxLifes
 	G.TOTAL_maxLifes = 10.0

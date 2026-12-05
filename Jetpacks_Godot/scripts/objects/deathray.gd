@@ -48,6 +48,13 @@ func destroy_event():
 			if _w5.destroyed or not _w5.gm_active:
 				continue
 			_w5.user_event(int(14.0))
+	if ((parent == "p3") or (parent == "p4")):
+		for _wn in G.with_iter(("player")):
+			if _wn.destroyed or not _wn.gm_active or _wn.v_name != parent:
+				continue
+			_wn.shootblock = false
+			_wn.movementlock = false
+			_wn.shooted = false
 
 
 func step():

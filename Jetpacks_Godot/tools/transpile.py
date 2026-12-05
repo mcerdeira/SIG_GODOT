@@ -28,7 +28,40 @@ scripts = sorted(os.path.basename(f)[:-4] for f in glob.glob(SRC + "/scripts/*.g
 PATCHES = {
     # En GML "player_spr / 2" divide el índice del recurso (su posición en el proyecto)
     "player_sign": [('("player_spr" / float(2.0))', '(%d.0 / float(2.0))' % sprites.index("player_spr"))],
+    # --- Multijugador online (extensión del port, scripts/net): hasta 4 jugadores.
+    # Con 1 o 2 jugadores el comportamiento es idéntico al original; con 3 o 4 se trata como con 2.
+    "game_obj": [("if ((G.eq(G.players, 2.0) and G.eq(G.maxLifes, 3.0))):",
+                  "if (((float(G.players) >= 2.0) and G.eq(G.maxLifes, 3.0))):")],
+    "enemy_obj": [("\t\t\tif (G.eq(G.players, 2.0)):\n", "\t\t\tif ((float(G.players) >= 2.0)):\n")],
+    # El rayo de p3/p4 también debe liberar a su jugador al terminar (en el original sólo existen p1 y p2)
+    "deathray": [("\t\t\t_w5.user_event(int(14.0))\n",
+                  "\t\t\t_w5.user_event(int(14.0))\n"
+                  "\tif ((parent == \"p3\") or (parent == \"p4\")):\n"
+                  "\t\tfor _wn in G.with_iter((\"player\")):\n"
+                  "\t\t\tif _wn.destroyed or not _wn.gm_active or _wn.v_name != parent:\n"
+                  "\t\t\t\tcontinue\n"
+                  "\t\t\t_wn.shootblock = false\n"
+                  "\t\t\t_wn.movementlock = false\n"
+                  "\t\t\t_wn.shooted = false\n")],
 }
+# Ajustes sobre scripts/s.gd (mismo criterio que PATCHES). Cada texto debe aparecer exactamente "n" veces.
+S_PATCHES = [
+    # Multijugador online: el input de cada jugador viene de la red (scripts/net/net.gd)
+    ("\tif (me.movementlock):\n\t\treturn false\n\tif (G.ARGENTRON):\n",
+     "\tif (me.movementlock):\n\t\treturn false\n\tif Net.in_game:\n\t\treturn Net.ctrl(argument0, argument1)\n"
+     "\tif (G.ARGENTRON):\n", 1),
+    # La fusión es entre p1 y p2: con 3 o 4 jugadores, p3 y p4 no participan
+    ("\t\tif ((l_p.v_name == \"p1\")):\n\t\t\tl_p1 = l_p\n\t\telse:\n\t\t\tl_p2 = l_p\n",
+     "\t\tif ((l_p.v_name == \"p1\")):\n\t\t\tl_p1 = l_p\n\t\telif ((l_p.v_name == \"p2\")):\n\t\t\tl_p2 = l_p\n", 1),
+    ("\t\t\tif ((l_p.v_name == \"p1\")):\n\t\t\t\tl_p1 = l_p\n\t\t\telse:\n\t\t\t\tl_p2 = l_p\n"
+     "\t\t\tif ((float(l_p.shielded) > 0.0)):\n",
+     "\t\t\tif ((l_p.v_name == \"p1\")):\n\t\t\t\tl_p1 = l_p\n\t\t\telif ((l_p.v_name == \"p2\")):\n\t\t\t\tl_p2 = l_p\n"
+     "\t\t\tif (((l_p.v_name == \"p1\") or (l_p.v_name == \"p2\")) and (float(l_p.shielded) > 0.0)):\n", 1),
+    ("\tif (G.eq(G.players, 2.0)):\n\t\tl_c = 0.0\n", "\tif ((float(G.players) >= 2.0)):\n\t\tl_c = 0.0\n", 1),
+]
+# El GML trae ARGENTRON = true (build de gabinete, sin menú). En False se desactiva esa línea para tener
+# el menú hogareño (con la opción Multiplayer).
+ARGENTRON_BUILD = False
 RESOURCES = set(sprites) | set(sounds) | set(bgs) | set(fonts) | set(objects) | set(rooms)
 
 INST_BUILTIN = {"x", "y", "xstart", "ystart", "xprevious", "yprevious", "hspeed", "vspeed", "speed", "direction",
@@ -828,6 +861,9 @@ def main():
             # parámetro -god_mode_jupitronic, como el propio código original preveía.
             # (Versiones posteriores del proyecto ya lo traen comentado.)
             code = code.replace("}\n\nGODMODE = true;", "}\n\n// GODMODE = true; (desactivado en el port)")
+            if not ARGENTRON_BUILD:
+                assert "\nARGENTRON = true;" in code
+                code = code.replace("\nARGENTRON = true;", "\n// ARGENTRON = true; (ver ARGENTRON_BUILD)")
         ast = parse(code)
         rd = {"colour": int(t.findtext("colour")), "showcolour": t.findtext("showcolour") == "-1", "bgs": [], "inst": []}
         for b in t.find("backgrounds"):
@@ -848,6 +884,9 @@ def main():
     # numérico >= 100001), así que "e += 1" usa el id y el for externo termina tras la primera vuelta.
     assert txt.count("\t\tl_e += 1.0\n") == 2
     txt = txt.replace("\t\tl_e += 1.0\n", "\t\tl_e = G.inst_num(l_e) + 1.0\n")
+    for old, new, n in S_PATCHES:
+        assert txt.count(old) == n, (old, txt.count(old))
+        txt = txt.replace(old, new)
     open(f"{DST}/scripts/s.gd", "w").write(txt)
     for e in sorted(set(em.errors)):
         print("ERROR", e)

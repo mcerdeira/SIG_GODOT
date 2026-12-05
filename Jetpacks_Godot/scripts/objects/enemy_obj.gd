@@ -1551,7 +1551,7 @@ func _ev_user0():
 				l_item_rnd = 999999.0
 				G.instance_create(x, y, "cthulu_itm")
 		if (G.SOMESHIELD):
-			if (G.eq(G.players, 2.0)):
+			if ((float(G.players) >= 2.0)):
 				if (G.eq(G.irandom(30.0), 0.0)):
 					l_item_rnd = 999999.0
 					G.instance_create(x, y, "shield_itm")

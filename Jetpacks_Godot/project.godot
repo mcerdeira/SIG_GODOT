@@ -21,6 +21,7 @@ run/max_fps=60
 G="*res://scripts/g.gd"
 Snd="*res://scripts/snd.gd"
 S="*res://scripts/s.gd"
+Net="*res://scripts/net/net.gd"
 
 [debug]
 

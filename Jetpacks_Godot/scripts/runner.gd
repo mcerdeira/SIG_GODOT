@@ -72,7 +72,9 @@ func _ready() -> void:
 
 func _script_for(obj: String) -> GDScript:
 	if not _scripts.has(obj):
-		_scripts[obj] = load("res://scripts/objects/%s.gd" % obj)
+		# scripts/ext/<obj>.gd: extensiones del port escritas a mano (heredan del objeto generado)
+		var ext := "res://scripts/ext/%s.gd" % obj
+		_scripts[obj] = load(ext if ResourceLoader.exists(ext) else "res://scripts/objects/%s.gd" % obj)
 	return _scripts[obj]
 
 
@@ -111,8 +113,10 @@ func on_destroyed(inst: GMInst) -> void:
 
 func _free_draw(inst: GMInst) -> void:
 	for r in inst.slots:
+		G._slot_mat.erase(r)
 		RenderingServer.free_rid(r)
 	for r in inst.gui_slots:
+		G._slot_mat.erase(r)
 		RenderingServer.free_rid(r)
 	inst.slots.clear()
 	inst.gui_slots.clear()
@@ -124,6 +128,9 @@ func _free_draw(inst: GMInst) -> void:
 		inst.gui_rid = RID()
 
 
+const _EMPTY: Array = []   # sólo lectura: lo que devuelve insts_of no se modifica (with_iter lo copia)
+
+
 func insts_of(obj: String) -> Array:
 	var a: Array
 	if obj == "all":
@@ -132,7 +139,7 @@ func insts_of(obj: String) -> Array:
 			if not i.destroyed:
 				a.append(i)
 	else:
-		a = by_obj.get(obj, [])
+		a = by_obj.get(obj, _EMPTY)
 	if _inactive_count == 0:
 		return a
 	var r: Array = []
@@ -175,6 +182,9 @@ func room_goto_next() -> void:
 
 
 func _start_room(r: String) -> void:
+	# Partida online: volver al menú principal termina la partida y reabre el lobby
+	if Net.in_game and r == "Splash":
+		Net.end_game()
 	# fin de la room anterior: las instancias desaparecen sin evento Destroy
 	for i in instances:
 		_free_draw(i)
@@ -211,6 +221,7 @@ func _start_room(r: String) -> void:
 		instance_create(it["x"], it["y"], it["obj"], setup)
 	# el código de creación de la room se ejecuta sobre una instancia "dummy" (como en GM)
 	S.call("room_code_" + r, GMInst.new())
+	Net.room_started(r)
 
 # ================================================================ ciclo principal
 
@@ -226,6 +237,10 @@ var goto_room := ""   # sólo pruebas: ir directo a una room tras Init
 
 
 func _physics_process(_delta: float) -> void:
+	# Partida online: Net decide cuántos steps correr según los inputs confirmados (lockstep)
+	if Net.in_game:
+		Net.net_tick()
+		return
 	if autotest:
 		_autotest_input()
 	game_step()
@@ -398,16 +413,26 @@ func _render() -> void:
 	var gidx := 0
 	for i in lst:
 		if not i.visible:
-			if i.rid.is_valid():
-				RenderingServer.canvas_item_set_visible(i.rid, false)
-			if i.gui_rid.is_valid():
-				RenderingServer.canvas_item_set_visible(i.gui_rid, false)
+			if i._rs_vis:
+				i._rs_vis = false
+				if i.rid.is_valid():
+					RenderingServer.canvas_item_set_visible(i.rid, false)
+				if i.gui_rid.is_valid():
+					RenderingServer.canvas_item_set_visible(i.gui_rid, false)
 			continue
 		if not i.rid.is_valid():
 			i.rid = RenderingServer.canvas_item_create()
 			RenderingServer.canvas_item_set_parent(i.rid, _inst_root)
-		RenderingServer.canvas_item_set_visible(i.rid, true)
-		RenderingServer.canvas_item_set_draw_index(i.rid, idx)
+			i._rs_idx = -1
+		# visibilidad y orden sólo se envían cuando cambian
+		if not i._rs_vis:
+			i._rs_vis = true
+			RenderingServer.canvas_item_set_visible(i.rid, true)
+			if i.gui_rid.is_valid():
+				RenderingServer.canvas_item_set_visible(i.gui_rid, true)
+		if i._rs_idx != idx:
+			i._rs_idx = idx
+			RenderingServer.canvas_item_set_draw_index(i.rid, idx)
 		idx += 1
 		G.begin_draw(i.slots, i.rid)
 		i.draw()
@@ -416,8 +441,10 @@ func _render() -> void:
 			if not i.gui_rid.is_valid():
 				i.gui_rid = RenderingServer.canvas_item_create()
 				RenderingServer.canvas_item_set_parent(i.gui_rid, _gui_inst_root)
-			RenderingServer.canvas_item_set_visible(i.gui_rid, true)
-			RenderingServer.canvas_item_set_draw_index(i.gui_rid, gidx)
+				i._rs_gidx = -1
+			if i._rs_gidx != gidx:
+				i._rs_gidx = gidx
+				RenderingServer.canvas_item_set_draw_index(i.gui_rid, gidx)
 			gidx += 1
 			G.begin_draw(i.gui_slots, i.gui_rid)
 			i.draw_gui()

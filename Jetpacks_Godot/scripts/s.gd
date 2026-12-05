@@ -102,7 +102,7 @@ func Fusion(me, argument0 = null, argument1 = null, argument2 = null, argument3 
 		l_p = G.instance_find("player", l_i)
 		if ((l_p.v_name == "p1")):
 			l_p1 = l_p
-		else:
+		elif ((l_p.v_name == "p2")):
 			l_p2 = l_p
 		l_i += 1.0
 	l_p1.player_o = l_p2
@@ -289,16 +289,16 @@ func MakeFusionEasier(me, argument0 = null, argument1 = null, argument2 = null, 
 	var l_c = null
 	var l_p1 = null
 	var l_p2 = null
-	if (G.eq(G.players, 2.0)):
+	if ((float(G.players) >= 2.0)):
 		l_c = 0.0
 		l_i = 0.0
 		while (float(l_i) < float(G.instance_number("player"))):
 			l_p = G.instance_find("player", l_i)
 			if ((l_p.v_name == "p1")):
 				l_p1 = l_p
-			else:
+			elif ((l_p.v_name == "p2")):
 				l_p2 = l_p
-			if ((float(l_p.shielded) > 0.0)):
+			if (((l_p.v_name == "p1") or (l_p.v_name == "p2")) and (float(l_p.shielded) > 0.0)):
 				l_c += 1.0
 			l_i += 1.0
 		if (G.eq(l_c, 2.0)):
@@ -1720,6 +1720,8 @@ func getCtrl(me, argument0 = null, argument1 = null, argument2 = null, argument3
 		return false
 	if (me.movementlock):
 		return false
+	if Net.in_game:
+		return Net.ctrl(argument0, argument1)
 	if (G.ARGENTRON):
 		if (G.eq(argument0, 1.0)):
 			var _sw130 = (argument1)

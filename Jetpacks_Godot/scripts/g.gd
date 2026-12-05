@@ -177,6 +177,7 @@ var _blend := 0
 var _dslots: Array = []
 var _dparent := RID()
 var _dslot := -1
+var _slot_mat: Dictionary = {}   # canvas item -> material aplicado
 var _fog_mat: ShaderMaterial
 var _add_mat: ShaderMaterial
 var _fogadd_mat: ShaderMaterial
@@ -406,11 +407,17 @@ func sprite_get_number(name) -> int:
 
 
 func get_tex(name: String, frame: int) -> Texture2D:
-	var key := name + ":" + str(frame)
-	if _tex_cache.has(key):
-		return _tex_cache[key]
+	# caché por sprite: nombre -> Array de frames (sin armar un String por cada sprite dibujado)
+	var frames = _tex_cache.get(name)
+	if frames == null:
+		frames = []
+		_tex_cache[name] = frames
+	if frame < frames.size() and frames[frame] != null:
+		return frames[frame]
 	var t: Texture2D = load("res://assets/sprites/%s/%d.png" % [name, frame])
-	_tex_cache[key] = t
+	while frames.size() <= frame:
+		frames.append(null)
+	frames[frame] = t
 	return t
 
 
@@ -430,6 +437,38 @@ func get_font_tex(name: String) -> Texture2D:
 	return t
 
 
+var _gui_fonts: Dictionary = {}
+
+
+## Fuente de GM como FontFile de Godot (para la interfaz con Controls, por ejemplo el lobby online).
+## Usa los mismos glifos y la misma textura que draw_text. Se escala desde su tamaño original.
+## Los caracteres que la fuente no tiene (acentos, ñ...) salen con la fuente por defecto de Godot.
+func gui_font(name: String) -> Font:
+	if _gui_fonts.has(name):
+		return _gui_fonts[name]
+	var fd: Dictionary = fonts[name]
+	var lh := int(fd["lh"])
+	var size := Vector2i(lh, 0)
+	var f := FontFile.new()
+	f.fixed_size = lh
+	f.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_ENABLED
+	f.set_texture_image(0, size, 0, get_font_tex(name).get_image())
+	f.set_cache_ascent(0, lh, lh)
+	f.set_cache_descent(0, lh, 0)
+	var g: Dictionary = fd["g"]
+	for k in g:
+		var gl: Array = g[k]
+		var c := int(k)
+		f.set_glyph_advance(0, lh, c, Vector2(gl[4], 0))
+		f.set_glyph_offset(0, size, c, Vector2(gl[5], -lh))
+		f.set_glyph_size(0, size, c, Vector2(gl[2], gl[3]))
+		f.set_glyph_uv_rect(0, size, c, Rect2(gl[0], gl[1], gl[2], gl[3]))
+		f.set_glyph_texture_idx(0, size, c, 0)
+	f.fallbacks = [ThemeDB.fallback_font]
+	_gui_fonts[name] = f
+	return f
+
+
 static func _gm_path(p) -> String:
 	var s := str(p).replace("\\", "/")
 	while s.contains("user:///"):
@@ -447,7 +486,7 @@ func sprite_add(fname, _n, _rb, _sm, xo, yo):
 	_dyn_count += 1
 	var nm := "__dyn%d" % _dyn_count
 	var tex := ImageTexture.create_from_image(img)
-	_tex_cache[nm + ":0"] = tex
+	_tex_cache[nm] = [tex]
 	sprites[nm] = {"w": img.get_width(), "h": img.get_height(), "xo": float(xo), "yo": float(yo),
 		"bl": 0, "br": img.get_width() - 1, "bt": 0, "bb": img.get_height() - 1, "n": 1, "ck": 1}
 	return nm
@@ -456,7 +495,7 @@ func sprite_add(fname, _n, _rb, _sm, xo, yo):
 func sprite_delete(nm) -> void:
 	if typeof(nm) == TYPE_STRING and str(nm).begins_with("__dyn"):
 		sprites.erase(nm)
-		_tex_cache.erase(str(nm) + ":0")
+		_tex_cache.erase(str(nm))
 
 # =============================================================== archivos / parámetros / ini
 
@@ -519,7 +558,8 @@ func ini_open(fname) -> void:
 
 
 func ini_close() -> void:
-	if _ini != null:
+	# En una partida online los globales vienen del host: no se guardan en las opciones de este equipo
+	if _ini != null and not Net.in_game:
 		_ini.save(_ini_path)
 	_ini = null
 
@@ -597,7 +637,10 @@ func _next_slot() -> void:
 		mat = _fog_mat.get_rid()
 	elif _blend != 0:
 		mat = _add_mat.get_rid()
-	RenderingServer.canvas_item_set_material(cur, mat)
+	# el material de cada slot sólo se envía al RenderingServer cuando cambia
+	if _slot_mat.get(cur, RID()) != mat:
+		_slot_mat[cur] = mat
+		RenderingServer.canvas_item_set_material(cur, mat)
 
 
 func end_draw() -> void:
@@ -884,6 +927,11 @@ var sim_keys: Dictionary = {}   # usado sólo por el modo --autotest
 
 
 func _key_down(k: int) -> bool:
+	# Partida online: el teclado del juego es el input combinado de todos los jugadores (scripts/net/net.gd)
+	if Net.in_game:
+		return Net.key_down(k)
+	if Net.lobby_open:
+		return false
 	if sim_keys.get(k, false):
 		return true
 	if k == KEY_ENTER:
@@ -897,6 +945,8 @@ func keyboard_check(k) -> bool:
 
 func keyboard_check_pressed(k) -> bool:
 	var kk := int(k)
+	if Net.in_game:
+		return Net.key_pressed(kk)
 	if not _keys_now.has(kk):
 		_keys_now[kk] = _key_down(kk)
 		_keys_prev[kk] = _keys_now[kk]
@@ -913,10 +963,14 @@ func _pad(dev) -> int:
 
 
 func gamepad_is_connected(dev) -> bool:
+	if Net.in_game:
+		return false
 	return _pad(dev) >= 0
 
 
 func gamepad_button_check(dev, btn) -> bool:
+	if Net.in_game or Net.lobby_open:
+		return false
 	var d := _pad(dev)
 	return d >= 0 and Input.is_joy_button_pressed(d, int(btn))
 
