@@ -213,6 +213,51 @@ func _ready() -> void:
 	sh2.code = bm_max % ["uniform vec4 fog_color : source_color = vec4(1.0);", "\tc.rgb = fog_color.rgb;\n"]
 	_fogadd_mat = ShaderMaterial.new()
 	_fogadd_mat.shader = sh2
+	load_display.call_deferred()
+
+
+# ---------------------------------------------------------------- modo de pantalla (extensión del port)
+## Ventana / pantalla completa. No está en el GML: se guarda aparte, en user://display.cfg,
+## para no mezclarlo con options.dat. Lo cambia el menú Options (scripts/ext/options_obj.gd).
+const DISPLAY_CFG := "user://display.cfg"
+var fullscreen := true
+
+
+func load_display() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(DISPLAY_CFG) == OK:
+		fullscreen = bool(cf.get_value("Display", "fullscreen", true))
+	apply_display()
+
+
+func save_display() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("Display", "fullscreen", fullscreen)
+	cf.save(DISPLAY_CFG)
+
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	apply_display()
+	save_display()
+
+
+func apply_display() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# tamaño de ventana: el del proyecto (1366x768), achicado si no entra en la pantalla, y centrado
+	var scr := DisplayServer.window_get_current_screen()
+	var area := DisplayServer.screen_get_usable_rect(scr)
+	var size := Vector2i(1366, 768)
+	if size.x > area.size.x or size.y > area.size.y:
+		var k := minf(area.size.x * 0.9 / size.x, area.size.y * 0.9 / size.y)
+		size = Vector2i(int(size.x * k), int(size.y * k))
+	DisplayServer.window_set_size(size)
+	DisplayServer.window_set_position(area.position + (area.size - size) / 2)
 
 
 func reset_backgrounds() -> void:
